@@ -1,0 +1,172 @@
+WEBVTT
+
+00:00:01.400 --> 00:00:06.591
+Alex: Episode Two tackles the math behind every cloud VPC and campus LAN: IP
+
+00:00:06.611 --> 00:00:10.685
+addressing, CIDR subnetting, ARP, DHCP, VLANs, and NAT.
+
+00:00:10.905 --> 00:00:19.598
+Maya: Start with the three RFC 1918 private IPv4 ranges you must recognize on
+
+00:00:19.618 --> 00:00:28.556
+sight: 10.0.0.0 slash 8, 172.16.0.0 slash 12 — which stops at 172.31, not
+
+00:00:28.576 --> 00:00:32.729
+172.32 — and 192.168.0.0 slash 16.
+
+00:00:32.949 --> 00:00:38.050
+Alex: IPv6 expands from 32 bits to 128 bits written in hexadecimal, and it
+
+00:00:38.070 --> 00:00:43.323
+deletes broadcast completely. Instead of ARP broadcasts spamming every
+
+00:00:43.343 --> 00:00:47.390
+host on a LAN, IPv6 uses multicast Neighbor Discovery.
+
+00:00:47.610 --> 00:00:52.830
+Maya: And remember two special IPv4 prefixes: slash 31 under RFC 3021 gives two
+
+00:00:52.850 --> 00:00:57.998
+usable addresses for router-to-router point-to-point links, and slash 32
+
+00:00:58.018 --> 00:01:01.228
+identifies one single host route or loopback.
+
+00:01:01.668 --> 00:01:08.465
+Alex: Watch this animated CIDR split tree. Every extra prefix bit cuts a block
+
+00:01:08.485 --> 00:01:14.620
+cleanly in half. Start with 192.168.1.0 slash 24, which holds 256
+
+00:01:14.640 --> 00:01:15.567
+addresses.
+
+00:01:15.787 --> 00:01:22.324
+Maya: Add one bit to get slash 25: two halves of 128, dot 0 through 127 and dot
+
+00:01:22.344 --> 00:01:28.882
+128 through 255. Add another bit for slash 26: four quarters of 64. Add a
+
+00:01:28.902 --> 00:01:32.745
+third bit for slash 27: eight blocks of 32.
+
+00:01:32.965 --> 00:01:42.443
+Alex: Now locate 192.168.1.70 slash 27 in five seconds: count by 32s — zero, 32,
+
+00:01:42.463 --> 00:01:47.963
+64, 96. Seventy sits right inside 64 to 95!
+
+00:01:48.183 --> 00:01:53.644
+Maya: So dot 64 is the network ID, dot 95 is the broadcast address, and dots 65
+
+00:01:53.664 --> 00:01:58.975
+through 94 are your 30 usable host addresses. Zero binary scratch paper
+
+00:01:58.995 --> 00:01:59.651
+required.
+
+00:02:00.091 --> 00:02:05.439
+Alex: Once a laptop plugs in, how does it actually talk? First, DHCP runs DORA
+
+00:02:05.459 --> 00:02:10.881
+over UDP ports 68 and 67: Discover, Offer, Request, Acknowledge — handing
+
+00:02:10.901 --> 00:02:15.056
+out an IP, subnet mask, default gateway, and DNS server.
+
+00:02:15.276 --> 00:02:19.900
+Maya: Next, when sending a packet, the host applies its subnet mask. If the
+
+00:02:19.920 --> 00:02:24.746
+destination is on the same subnet, it ARPs for the destination's MAC. If
+
+00:02:24.766 --> 00:02:28.246
+it is remote, it ARPs for the default gateway's MAC.
+
+00:02:28.466 --> 00:02:33.307
+Alex: Because ARP is a layer-two broadcast, huge flat switches drown in
+
+00:02:33.327 --> 00:02:38.690
+broadcast chatter and leak traffic across teams. That is why enterprises
+
+00:02:38.710 --> 00:02:41.607
+carve switches using IEEE 802.1Q VLANs.
+
+00:02:41.827 --> 00:02:46.628
+Maya: Each VLAN is its own isolated broadcast domain with a 4-byte tag on trunk
+
+00:02:46.648 --> 00:02:51.184
+links. Traffic between VLAN 10 and VLAN 20 must cross an L3 router or
+
+00:02:51.204 --> 00:02:53.628
+firewall where policy can inspect it.
+
+00:02:54.068 --> 00:02:59.156
+Alex: Now look at the animated NAT table. Private RFC 1918 addresses cannot
+
+00:02:59.176 --> 00:03:04.635
+route on the public internet, so your edge router runs Network Address and
+
+00:03:04.655 --> 00:03:06.930
+Port Translation — NAPT or PAT.
+
+00:03:07.150 --> 00:03:13.699
+Maya: Watch Laptop A and Phone B: both picked local ephemeral port 51420 to
+
+00:03:13.719 --> 00:03:19.887
+reach port 443. The NAT router rewrites their source IP to public
+
+00:03:19.907 --> 00:03:25.599
+203.0.113.5 and assigns unique public ports 40001 and 40002.
+
+00:03:25.819 --> 00:03:34.868
+Alex: When reply packets return to 203.0.113.5 port 40002, the NAT state table
+
+00:03:34.888 --> 00:03:42.552
+maps them cleanly back to Phone B at 192.168.1.71 port 51420.
+
+00:03:42.772 --> 00:03:47.911
+Maya: Watch out for port exhaustion on busy NAT gateways: one public IP gives
+
+00:03:47.931 --> 00:03:52.561
+roughly 64,000 ephemeral ports per destination IP and port pair.
+
+00:03:52.581 --> 00:03:56.557
+High-traffic clusters need multiple public IPs or IPv6.
+
+00:03:56.997 --> 00:04:01.928
+Alex: Pro tip for cloud engineers: textbook LANs reserve two addresses per
+
+00:04:01.948 --> 00:04:07.024
+subnet, network and broadcast. Cloud providers like AWS reserve five —
+
+00:04:07.044 --> 00:04:10.155
+adding gateway, DNS, and one future-use IP.
+
+00:04:10.375 --> 00:04:15.940
+Maya: And the most painful production mistake: letting two VPCs or branch
+
+00:04:15.960 --> 00:04:21.691
+offices pick overlapping RFC 1918 ranges like 10.0.0.0 slash 16. Plan
+
+00:04:21.711 --> 00:04:24.942
+non-overlapping CIDR blocks on day one.
+
+00:04:25.382 --> 00:04:31.496
+Alex: Recap: memorize your block-size powers of two, know RFC 1918 and slash 31,
+
+00:04:31.516 --> 00:04:37.299
+trace DHCP DORA and ARP, and understand how PAT state tables multiplex
+
+00:04:37.319 --> 00:04:38.459
+private hosts.
+
+00:04:38.679 --> 00:04:43.159
+Maya: Download the Episode Two PDF cheat sheet and test your subnet math in the
+
+00:04:43.179 --> 00:04:47.413
+quiz. Next up in Episode Three: how DNS finds an address from root to
+
+00:04:47.433 --> 00:04:48.276
+authoritative.

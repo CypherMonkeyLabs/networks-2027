@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00:01.400 --> 00:00:06.001
+Alex: Episode Eight zooms out to the global internet backbone: routing, BGP,
+
+00:00:06.021 --> 00:00:10.885
+Anycast CDNs, and load balancing. First separate two terms: Routing is the
+
+00:00:10.905 --> 00:00:15.770
+control plane that learns paths; Forwarding is the data plane that matches
+
+00:00:15.790 --> 00:00:19.466
+each packet's destination IP using Longest Prefix Match.
+
+00:00:19.686 --> 00:00:24.185
+Maya: Inside one company or ISP network — an Autonomous System — OSPF uses
+
+00:00:24.205 --> 00:00:28.837
+link-state maps and Dijkstra's algorithm to pick the lowest-cost path.
+
+00:00:28.857 --> 00:00:32.625
+Between independent Autonomous Systems, BGP-4 takes over.
+
+00:00:32.845 --> 00:00:37.209
+Alex: Crucial BGP fact: BGP does not always choose the shortest AS path!
+
+00:00:37.229 --> 00:00:41.858
+Business policy like Local Preference can steer traffic over a cheaper
+
+00:00:41.878 --> 00:00:44.581
+peering link even if it has more AS hops.
+
+00:00:44.801 --> 00:00:49.898
+Maya: Because one misconfigured BGP announcement can hijack global prefixes,
+
+00:00:49.918 --> 00:00:55.308
+modern networks enforce route filters and RPKI origin validation under RFC
+
+00:00:55.328 --> 00:01:00.352
+6811 to verify that the originating AS is authorized to announce that
+
+00:01:00.372 --> 00:01:00.864
+prefix.
+
+00:01:01.304 --> 00:01:09.116
+Alex: Watch this animated BGP graph. The Content Network in AS 64503 originates
+
+00:01:09.136 --> 00:01:17.055
+prefix 203.0.113.0 slash 24 and advertises it to Transit A, which prepends
+
+00:01:17.075 --> 00:01:22.204
+its own ASN 64501 and advertises it to Home ISP.
+
+00:01:22.424 --> 00:01:26.564
+Maya: Notice the direction: BGP prefix announcements flow right to left, and
+
+00:01:26.584 --> 00:01:30.664
+user traffic flows left to right along the chosen path. Each router's
+
+00:01:30.684 --> 00:01:34.645
+forwarding table then applies Longest Prefix Match on every packet.
+
+00:01:34.865 --> 00:01:40.841
+Alex: Look at the table below for destination 10.20.4.18: default route slash 0
+
+00:01:40.861 --> 00:01:46.755
+matches, slash 16 matches, and slash 24 matches. The router always picks
+
+00:01:46.775 --> 00:01:50.862
+slash 24 because 24 matched bits beat 16 and zero.
+
+00:01:51.082 --> 00:01:55.789
+Maya: That exact Longest Prefix Match rule also explains why a stray slash 24
+
+00:01:55.809 --> 00:02:00.515
+BGP hijack steals traffic away from a legitimate slash 23 announcement.
+
+00:02:00.955 --> 00:02:06.536
+Alex: CDNs weaponize BGP with Anycast: dozens of edge PoPs across North America,
+
+00:02:06.556 --> 00:02:12.061
+Europe, and Asia announce the exact same IP address. BGP steers each user
+
+00:02:12.081 --> 00:02:15.240
+to the closest healthy edge automatically.
+
+00:02:15.460 --> 00:02:19.380
+Maya: When an edge has a cache miss, it routes through an Origin Shield that
+
+00:02:19.400 --> 00:02:23.376
+combines simultaneous misses into one request, stopping cache stampedes
+
+00:02:23.396 --> 00:02:25.290
+from melting your origin database.
+
+00:02:25.510 --> 00:02:30.534
+Alex: Behind the edge sit proxies and load balancers. A forward proxy acts for
+
+00:02:30.554 --> 00:02:35.719
+clients; a reverse proxy acts for servers. Layer 4 load balancers route by
+
+00:02:35.739 --> 00:02:40.833
+IP and port at ultra-high speed, while Layer 7 proxies inspect HTTP host,
+
+00:02:40.853 --> 00:02:45.877
+path, and headers — routing slash api to API servers and slash images to
+
+00:02:45.897 --> 00:02:46.718
+media nodes.
+
+00:02:46.938 --> 00:02:51.289
+Maya: Pick your balancing algorithm wisely: Round Robin for uniform work, Least
+
+00:02:51.309 --> 00:02:55.480
+Connections for variable request durations, and Consistent Hashing for
+
+00:02:55.500 --> 00:02:59.371
+stateful caches. Always drain backends gracefully before deploys.
+
+00:02:59.811 --> 00:03:04.225
+Alex: Pro tip: if your reverse proxy terminates TLS at the edge, re-encrypt
+
+00:03:04.245 --> 00:03:08.338
+traffic to internal backends in zero-trust environments, and use
+
+00:03:08.358 --> 00:03:13.028
+Consistent Hashing in front of sharded caches so scaling doesn't wipe hit
+
+00:03:13.048 --> 00:03:13.414
+rates.
+
+00:03:13.634 --> 00:03:17.489
+Maya: And never trust X-Forwarded-For blindly from untrusted networks —
+
+00:03:17.509 --> 00:03:21.781
+configure your edge proxy to strip incoming forwarded headers and append
+
+00:03:21.801 --> 00:03:25.953
+the real peer IP so attackers cannot spoof their way past rate limits.
+
+00:03:26.393 --> 00:03:32.455
+Alex: Recap: Longest Prefix Match, OSPF versus BGP and RPKI, Anycast CDN origin
+
+00:03:32.475 --> 00:03:37.870
+shields, and L4 versus L7 reverse proxies with graceful draining.
+
+00:03:38.090 --> 00:03:42.251
+Maya: Grab the cheat sheet and quiz in the hub. Next in Episode Nine: real-time
+
+00:03:42.271 --> 00:03:45.572
+streaming protocols and defense-in-depth network security.

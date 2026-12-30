@@ -1,0 +1,235 @@
+1
+00:00:01,400 --> 00:00:06,164
+Alex: Episode Five answers a huge question: once a TCP connection is open, how
+
+2
+00:00:06,184 --> 00:00:11,014
+fast should it send without crushing the receiver or melting intermediate
+
+3
+00:00:11,034 --> 00:00:11,546
+routers?
+
+4
+00:00:11,766 --> 00:00:17,137
+Maya: TCP uses two distinct windows, and the smaller one always wins: bytes in
+
+5
+00:00:17,157 --> 00:00:21,105
+flight can never exceed the minimum of cwnd and rwnd.
+
+6
+00:00:21,325 --> 00:00:26,374
+Alex: rwnd is Flow Control — the receiver literally stamps its free buffer size
+
+7
+00:00:26,394 --> 00:00:31,444
+into every ACK header so a fast server never overflows a busy phone. cwnd
+
+8
+00:00:31,464 --> 00:00:36,583
+is Congestion Control — the sender's own estimate of what the network path
+
+9
+00:00:36,603 --> 00:00:37,277
+can carry.
+
+10
+00:00:37,497 --> 00:00:42,648
+Maya: Notice how small transfers behave: with an initial congestion window of 10
+
+11
+00:00:42,668 --> 00:00:47,608
+MSS — 14.6 kilobytes — short web responses finish inside Slow Start, so
+
+12
+00:00:47,628 --> 00:00:50,753
+RTT matters far more than gigabit peak speed.
+
+13
+00:00:51,193 --> 00:00:56,226
+Alex: Watch the animated congestion graph. In Slow Start, every ACK grows cwnd
+
+14
+00:00:56,246 --> 00:01:01,000
+so data in flight roughly doubles every round trip until hitting the
+
+15
+00:01:01,020 --> 00:01:02,474
+slow-start threshold.
+
+16
+00:01:02,694 --> 00:01:07,686
+Maya: Above that threshold, classic TCP enters Congestion Avoidance, adding
+
+17
+00:01:07,706 --> 00:01:12,916
+roughly one segment per RTT, while Linux default CUBIC — standardized in
+
+18
+00:01:12,936 --> 00:01:17,783
+RFC 9438 — grows along a cubic curve based on time since last loss.
+
+19
+00:01:18,003 --> 00:01:22,815
+Alex: When a single packet drops, three duplicate ACKs trigger Fast Retransmit
+
+20
+00:01:22,835 --> 00:01:27,714
+and Fast Recovery: the sender resends the missing segment immediately and
+
+21
+00:01:27,734 --> 00:01:32,210
+cuts cwnd gently instead of slamming to zero. A full retransmission
+
+22
+00:01:32,230 --> 00:01:33,821
+timeout cuts far harder.
+
+23
+00:01:34,041 --> 00:01:38,473
+Maya: Now compare the teal BBR curve. Instead of waiting for packet loss, BBR
+
+24
+00:01:38,493 --> 00:01:42,988
+periodically probes bottleneck bandwidth and minimum RTT, pacing packets
+
+25
+00:01:43,008 --> 00:01:44,932
+smoothly so queues never bloat.
+
+26
+00:01:45,372 --> 00:01:49,337
+Alex: Here is one of the biggest surprises in real networks: bigger router
+
+27
+00:01:49,357 --> 00:01:53,380
+buffers often make latency catastrophically worse. That phenomenon is
+
+28
+00:01:53,400 --> 00:01:54,494
+called bufferbloat.
+
+29
+00:01:54,714 --> 00:01:59,016
+Maya: Do the math: a one-megabyte FIFO buffer sitting in front of a 10-megabit
+
+30
+00:01:59,036 --> 00:02:03,338
+upload link holds 800 milliseconds of queued packets. Because loss-based
+
+31
+00:02:03,358 --> 00:02:07,540
+TCP keeps accelerating until a packet drops, one file upload fills the
+
+32
+00:02:07,560 --> 00:02:10,962
+queue and adds 800 milliseconds of lag to your Zoom call!
+
+33
+00:02:11,182 --> 00:02:16,682
+Alex: Two fixes kill bufferbloat: Active Queue Management like FQ-CoDel or CAKE
+
+34
+00:02:16,702 --> 00:02:21,975
+on routers, and Explicit Congestion Notification under RFC 3168, which
+
+35
+00:02:21,995 --> 00:02:27,343
+marks packets before queues overflow so senders back off without drops.
+
+36
+00:02:27,563 --> 00:02:32,958
+Maya: On Linux servers, run ss -ti to inspect live cwnd, RTT, pacing rate, and
+
+37
+00:02:32,978 --> 00:02:36,417
+retransmission counts per socket in real time.
+
+38
+00:02:36,857 --> 00:02:42,827
+Alex: Think of TCP congestion control as a closed-loop autopilot running every
+
+39
+00:02:42,847 --> 00:02:48,568
+single millisecond: send up to min of cwnd and rwnd, listen for ACKs,
+
+40
+00:02:48,588 --> 00:02:54,308
+duplicate ACKs, ECN marks, or timeouts, and adjust cwnd continuously.
+
+41
+00:02:54,528 --> 00:03:00,038
+Maya: When your app stalls on a WAN link, check three metrics in ss -ti: is cwnd
+
+42
+00:03:00,058 --> 00:03:05,044
+tiny from packet loss, is rwnd zero from a slow receiver, or is RTT
+
+43
+00:03:05,064 --> 00:03:06,838
+inflated by bufferbloat?
+
+44
+00:03:07,058 --> 00:03:11,883
+Alex: Each of those three has a totally different root cause — loss points to a
+
+45
+00:03:11,903 --> 00:03:16,596
+dirty link or congested hop, zero rwnd points to an overloaded receiver
+
+46
+00:03:16,616 --> 00:03:19,517
+app, and climbing RTT points to bufferbloat.
+
+47
+00:03:19,737 --> 00:03:23,313
+Maya: Once you read those numbers fluently, network performance stops feeling
+
+48
+00:03:23,333 --> 00:03:24,174
+like black magic.
+
+49
+00:03:24,614 --> 00:03:29,470
+Alex: Field tip: on Linux WAN servers, pairing the fq fair-queue qdisc with BBR
+
+50
+00:03:29,490 --> 00:03:34,079
+congestion control often boosts throughput dramatically over slightly
+
+51
+00:03:34,099 --> 00:03:36,684
+lossy paths while cutting tail latency.
+
+52
+00:03:36,904 --> 00:03:41,080
+Maya: And never blame the network before checking if the receiver advertised
+
+53
+00:03:41,100 --> 00:03:45,516
+rwnd equals zero — that means the receiving application isn't draining its
+
+54
+00:03:45,536 --> 00:03:47,075
+socket buffer fast enough.
+
+55
+00:03:47,515 --> 00:03:53,299
+Alex: Episode Five recap: min of cwnd and rwnd, Slow Start into Congestion
+
+56
+00:03:53,319 --> 00:03:58,847
+Avoidance, three duplicate ACKs versus RTO, CUBIC versus BBR, and
+
+57
+00:03:58,867 --> 00:04:00,895
+eliminating bufferbloat.
+
+58
+00:04:01,115 --> 00:04:06,193
+Maya: Grab the cheat sheet and quiz in the hub. Next in Episode Six, we see why
+
+59
+00:04:06,213 --> 00:04:09,825
+the web moved from TCP to QUIC over UDP with HTTP/3.

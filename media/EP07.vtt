@@ -1,0 +1,163 @@
+WEBVTT
+
+00:00:01.400 --> 00:00:07.219
+Alex: Episode Seven pairs the two pillars of modern web delivery: TLS 1.3
+
+00:00:07.239 --> 00:00:13.232
+security and HTTP caching. TLS 1.3 under RFC 8446 removed legacy weak
+
+00:00:13.252 --> 00:00:18.896
+ciphers and cut the full handshake down to one single round trip.
+
+00:00:19.116 --> 00:00:23.134
+Maya: How do client and server agree on an encryption key across a hostile
+
+00:00:23.154 --> 00:00:27.469
+network without sending private keys? Both generate fresh ephemeral ECDHE
+
+00:00:27.489 --> 00:00:31.804
+key pairs, exchange only public key shares, and mathematically derive the
+
+00:00:31.824 --> 00:00:33.288
+exact same shared secret.
+
+00:00:33.508 --> 00:00:37.977
+Alex: Because those ephemeral keys are thrown away after the session, TLS 1.3
+
+00:00:37.997 --> 00:00:42.466
+guarantees forward secrecy: even if someone steals the server's private
+
+00:00:42.486 --> 00:00:46.891
+certificate key next year, they cannot decrypt traffic recorded today.
+
+00:00:47.111 --> 00:00:52.182
+Maya: Inside that same ClientHello, SNI tells the server which domain
+
+00:00:52.202 --> 00:00:58.161
+certificate to present, and ALPN negotiates HTTP/2 or HTTP/1.1 so no extra
+
+00:00:58.181 --> 00:00:59.858
+round trip is wasted.
+
+00:01:00.298 --> 00:01:05.378
+Alex: Follow the animated TLS 1.3 exchange. In flight one, the client sends
+
+00:01:05.398 --> 00:01:10.700
+ClientHello along with its ephemeral public key share, SNI hostname, and
+
+00:01:10.720 --> 00:01:11.440
+ALPN list.
+
+00:01:11.660 --> 00:01:15.569
+Maya: The server picks a curve, computes the shared secret immediately, and
+
+00:01:15.589 --> 00:01:19.783
+returns ServerHello with its own public key share — followed right away by
+
+00:01:19.803 --> 00:01:23.712
+its encrypted certificate chain, cryptographic proof of identity, and
+
+00:01:23.732 --> 00:01:24.224
+Finished.
+
+00:01:24.444 --> 00:01:29.977
+Alex: The client validates the certificate chain up to a trusted root CA, checks
+
+00:01:29.997 --> 00:01:35.529
+validity dates and hostname, sends Finished, and immediately transmits its
+
+00:01:35.549 --> 00:01:40.031
+first encrypted HTTP request using fast symmetric AES-GCM or
+
+00:01:40.051 --> 00:01:41.382
+ChaCha20-Poly1305.
+
+00:01:41.602 --> 00:01:47.085
+Maya: Resumed sessions can send zero-RTT early data on packet one, but remember
+
+00:01:47.105 --> 00:01:52.665
+the RFC 8446 rule: zero-RTT can be replayed by an attacker, so restrict it
+
+00:01:52.685 --> 00:01:55.303
+strictly to safe, idempotent reads.
+
+00:01:55.743 --> 00:02:01.159
+Alex: Now look at the animated HTTP caching state machine from RFC 9111. When a
+
+00:02:01.179 --> 00:02:06.447
+browser or CDN checks for a stored copy, if none exists it fetches from
+
+00:02:06.467 --> 00:02:11.957
+origin. If a copy exists and its age is under max-age, it serves instantly
+
+00:02:11.977 --> 00:02:13.893
+with zero network traffic.
+
+00:02:14.113 --> 00:02:18.641
+Maya: When the copy goes stale, the cache doesn't blindly redownload megabytes:
+
+00:02:18.661 --> 00:02:23.065
+it sends a conditional request with If-None-Match containing the stored
+
+00:02:23.085 --> 00:02:27.364
+ETag. If unchanged, the origin replies 304 Not Modified with an empty
+
+00:02:27.384 --> 00:02:27.675
+body.
+
+00:02:27.895 --> 00:02:32.344
+Alex: Watch the most misread header on the web: Cache-Control no-cache does NOT
+
+00:02:32.364 --> 00:02:36.445
+mean don't cache! It means you may store the response, but you must
+
+00:02:36.465 --> 00:02:40.546
+revalidate with the origin before reusing it. Only no-store forbids
+
+00:02:40.566 --> 00:02:41.036
+storage.
+
+00:02:41.256 --> 00:02:45.813
+Maya: For personalized user data, always set private or no-store so a shared CDN
+
+00:02:45.833 --> 00:02:50.081
+never leaks Alice's dashboard to Bob, and set Vary Accept-Encoding so
+
+00:02:50.101 --> 00:02:52.494
+compressed variants stay keyed cleanly.
+
+00:02:52.934 --> 00:02:57.505
+Alex: Pro tip for web speed: give static JS and CSS files content-hashed
+
+00:02:57.525 --> 00:03:02.305
+filenames with a one-year immutable max-age, while keeping index.html
+
+00:03:02.325 --> 00:03:06.688
+short-lived or no-cache. Every deploy updates cleanly with zero
+
+00:03:06.708 --> 00:03:07.870
+stale-cache bugs.
+
+00:03:08.090 --> 00:03:12.240
+Maya: And always test your TLS chain with openssl s_client — missing an
+
+00:03:12.260 --> 00:03:16.794
+intermediate CA certificate often looks fine in Chrome but breaks curl,
+
+00:03:16.814 --> 00:03:18.526
+Go, and Python API clients.
+
+00:03:18.966 --> 00:03:25.157
+Alex: Recap: TLS 1.3 one-RTT forward secrecy, SNI and ALPN, zero-RTT replay
+
+00:03:25.177 --> 00:03:31.817
+rules, and HTTP caching with ETag 304, no-cache versus no-store, and Vary.
+
+00:03:32.037 --> 00:03:37.105
+Maya: Grab the cheat sheet and quiz in the hub. Next in Episode Eight: how
+
+00:03:37.125 --> 00:03:42.117
+packets cross the globe via OSPF, BGP, Anycast CDNs, and L4/L7 load
+
+00:03:42.137 --> 00:03:42.865
+balancers.

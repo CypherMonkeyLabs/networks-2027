@@ -1,0 +1,196 @@
+WEBVTT
+
+00:00:01.400 --> 00:00:07.393
+Alex: Episode Four opens up the workhorse of reliable networking: TCP, codified
+
+00:00:07.413 --> 00:00:13.405
+in RFC 9293. Every TCP connection is uniquely identified by a four-tuple:
+
+00:00:13.425 --> 00:00:18.429
+source IP, source port, destination IP, and destination port.
+
+00:00:18.649 --> 00:00:23.572
+Maya: Remember one crucial mental model: TCP does not number packets — it
+
+00:00:23.592 --> 00:00:28.442
+numbers individual bytes. If you send bytes 1000 through 1999, the
+
+00:00:28.462 --> 00:00:33.901
+receiver replies with cumulative ACK 2000, meaning I have everything up to
+
+00:00:33.921 --> 00:00:35.819
+1999, send byte 2000 next.
+
+00:00:36.039 --> 00:00:40.373
+Alex: If segment two goes missing while segment three arrives, the receiver can
+
+00:00:40.393 --> 00:00:44.726
+buffer segment three out of order, but its cumulative ACK stays pinned at
+
+00:00:44.746 --> 00:00:48.005
+the first missing byte until that gap is retransmitted.
+
+00:00:48.225 --> 00:00:52.930
+Maya: And learn the diagnostic goldmine of RST versus timeout: a TCP Reset means
+
+00:00:52.950 --> 00:00:57.271
+you reached the host and the port was closed — connection refused. A
+
+00:00:57.291 --> 00:01:01.931
+timeout means nothing came back — likely a firewall drop or routing black
+
+00:01:01.951 --> 00:01:02.251
+hole.
+
+00:01:02.691 --> 00:01:07.510
+Alex: Watch this animated TCP ladder diagram. Opening a connection takes three
+
+00:01:07.530 --> 00:01:12.014
+packets and one full round trip. The client sends SYN with a random
+
+00:01:12.034 --> 00:01:14.972
+initial sequence number and enters SYN-SENT.
+
+00:01:15.192 --> 00:01:19.775
+Maya: The server replies with SYN-ACK, acknowledging client sequence plus one
+
+00:01:19.795 --> 00:01:24.248
+and picking its own sequence number. The client returns ACK, and both
+
+00:01:24.268 --> 00:01:25.804
+sides enter ESTABLISHED.
+
+00:01:26.024 --> 00:01:30.731
+Alex: Now data flows in both directions with cumulative byte ACKs. When the
+
+00:01:30.751 --> 00:01:35.251
+client finishes, it sends FIN and moves to FIN-WAIT-1. Because TCP
+
+00:01:35.271 --> 00:01:40.046
+supports half-close, the server can still finish sending its remaining
+
+00:01:40.066 --> 00:01:40.457
+bytes.
+
+00:01:40.677 --> 00:01:45.153
+Maya: Once the server sends its own FIN and the client returns the final ACK,
+
+00:01:45.173 --> 00:01:49.460
+the client enters TIME-WAIT for two times Maximum Segment Lifetime —
+
+00:01:49.480 --> 00:01:53.703
+typically 60 seconds on Linux — before finally returning to CLOSED.
+
+00:01:54.143 --> 00:01:59.922
+Alex: Let's do the math that saves production microservices. On default Linux,
+
+00:01:59.942 --> 00:02:05.720
+the local ephemeral port range is 32,768 to 60,999 — about 28,000 ports.
+
+00:02:05.740 --> 00:02:11.278
+Divide 28,000 by a 60-second TIME-WAIT, and one client talking to one
+
+00:02:11.298 --> 00:02:16.352
+backend IP and port caps out at 470 new connections per second!
+
+00:02:16.572 --> 00:02:21.026
+Maya: If an API service opens a brand-new TCP connection per request at 1,000
+
+00:02:21.046 --> 00:02:25.437
+requests per second, it burns through every ephemeral port in under 30
+
+00:02:25.457 --> 00:02:28.336
+seconds and starts failing with EADDRNOTAVAIL.
+
+00:02:28.556 --> 00:02:32.430
+Alex: Never blindly hack kernel settings to kill TIME-WAIT before fixing the
+
+00:02:32.450 --> 00:02:36.269
+app. TIME-WAIT protects new connections from being corrupted by stray
+
+00:02:36.289 --> 00:02:38.495
+delayed packets from the old four-tuple.
+
+00:02:38.715 --> 00:02:43.725
+Maya: The clean architectural fix is connection reuse: enable HTTP keep-alive,
+
+00:02:43.745 --> 00:02:48.476
+multiplex over HTTP/2, and pool database connections so a handful of
+
+00:02:48.496 --> 00:02:53.227
+ESTABLISHED sockets handle tens of thousands of requests per second.
+
+00:02:53.667 --> 00:02:58.421
+Alex: Trace the state ring clockwise: CLOSED to SYN-SENT to ESTABLISHED on the
+
+00:02:58.441 --> 00:03:03.196
+black opening arc, then FIN-WAIT-1, FIN-WAIT-2, and TIME-WAIT on the red
+
+00:03:03.216 --> 00:03:03.991
+closing arc.
+
+00:03:04.211 --> 00:03:08.611
+Maya: Whenever you run ss -tan on a Linux host, those exact state names tell you
+
+00:03:08.631 --> 00:03:13.031
+where a service is stuck. Hundreds of SYN-SENT means the remote side isn't
+
+00:03:13.051 --> 00:03:17.272
+answering; thousands of CLOSE-WAIT means your own application forgot to
+
+00:03:17.292 --> 00:03:18.944
+call close() on its sockets!
+
+00:03:19.164 --> 00:03:23.306
+Alex: That CLOSE-WAIT clue is pure gold: TIME-WAIT is normal on the active
+
+00:03:23.326 --> 00:03:27.712
+closer, while piling up CLOSE-WAIT almost always points to a socket leak
+
+00:03:27.732 --> 00:03:28.936
+in application code.
+
+00:03:29.156 --> 00:03:32.745
+Maya: Memorize that distinction and you will debug production socket leaks in
+
+00:03:32.765 --> 00:03:33.152
+minutes.
+
+00:03:33.592 --> 00:03:38.380
+Alex: Three states to memorize for live incidents: CLOSE-WAIT piling up means
+
+00:03:38.400 --> 00:03:42.783
+your app leaked a socket close; TIME-WAIT piling up means missing
+
+00:03:42.803 --> 00:03:47.456
+connection pooling; SYN-RECV piling up signals a SYN flood or dropped
+
+00:03:47.476 --> 00:03:48.201
+final ACKs.
+
+00:03:48.421 --> 00:03:53.007
+Maya: And in application code, never assume one write equals one read on TCP.
+
+00:03:53.027 --> 00:03:57.614
+TCP is a continuous byte stream, so frame your messages explicitly with
+
+00:03:57.634 --> 00:03:59.560
+length prefixes or delimiters.
+
+00:04:00.000 --> 00:04:05.583
+Alex: Recap for Episode Four: four-tuple identity, cumulative byte ACKs, one-RTT
+
+00:04:05.603 --> 00:04:11.034
+handshake, FIN versus RST, and keeping TIME-WAIT healthy with connection
+
+00:04:11.054 --> 00:04:11.488
+pools.
+
+00:04:11.708 --> 00:04:17.054
+Maya: Grab the cheat sheet and six-question quiz in the hub. Next in Episode
+
+00:04:17.074 --> 00:04:22.496
+Five: how TCP decides how fast to send with cwnd, rwnd, CUBIC, BBR, and
+
+00:04:22.516 --> 00:04:23.416
+bufferbloat.

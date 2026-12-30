@@ -1,0 +1,274 @@
+{
+  "series": "Master Computer Networks 2027",
+  "built_az": "2026-12-30 11:32:13 AZ",
+  "framing": "LAB / Free Self-Study",
+  "source_credit": "Topic outline inspired by @Avishekk_ (X, Dec 30, 2026); source/ images excluded from deliverable manifest.",
+  "file_count": 53,
+  "files": [
+    {
+      "path": "hub-data.js",
+      "bytes": 127586,
+      "sha256": "f50553214efee5b588a042ad9eedeb478b736679f24e76a168e5469c6a74e11c"
+    },
+    {
+      "path": "index.html",
+      "bytes": 32633,
+      "sha256": "c49a2f8e87dd68d22434d8ffa53d3d6fb6e01bf46484154294edc373c903a96a"
+    },
+    {
+      "path": "media/EP01.mp4",
+      "bytes": 14542972,
+      "sha256": "5f38ed5756d11cafe3ec6fd05869d952a47eb745864560750cd6d9e7c1af34f0"
+    },
+    {
+      "path": "media/EP01.srt",
+      "bytes": 6350,
+      "sha256": "64193c9ba4994b4798b1a1a65dfe20ff33564b9f85408ea160a19b078dc3713e"
+    },
+    {
+      "path": "media/EP01.vtt",
+      "bytes": 6172,
+      "sha256": "01f99f457a347118e9bb675ff92ca87eebe00b4c856b37500902d2947e2b6ead"
+    },
+    {
+      "path": "media/EP01_poster.png",
+      "bytes": 167787,
+      "sha256": "1ab82f174db0f4f185ebab2be8d5ab89de6d8c535f2566f8af5ef4a2cc9c9389"
+    },
+    {
+      "path": "media/EP02.mp4",
+      "bytes": 14089572,
+      "sha256": "6743d172749eeb228de5c5189edb7931798694022ee634c11d8e5f62277ebf26"
+    },
+    {
+      "path": "media/EP02.srt",
+      "bytes": 5518,
+      "sha256": "b06786cbeab294dcb5afc564983eb2962c5de5b17ee73a9f7e51c55aba83fdbc"
+    },
+    {
+      "path": "media/EP02.vtt",
+      "bytes": 5364,
+      "sha256": "324e5374796a8441fbfc7920ac455994adb5c1180bdfd12ccece1ea3762fad68"
+    },
+    {
+      "path": "media/EP02_poster.png",
+      "bytes": 168048,
+      "sha256": "57b93510aa3775e3a3b1ed9a1997ff0894605e498071b79a081b0dfef4212acf"
+    },
+    {
+      "path": "media/EP03.mp4",
+      "bytes": 12167668,
+      "sha256": "14291e2ffda1a490dc0bc6958c07611e2eaf885267332d741aa7a076941d4ae1"
+    },
+    {
+      "path": "media/EP03.srt",
+      "bytes": 5612,
+      "sha256": "983f21f6097fc99421993d6668d79232e7e30a83317407eb1bbf4b153b7c886d"
+    },
+    {
+      "path": "media/EP03.vtt",
+      "bytes": 5452,
+      "sha256": "76123ae176964a6d6e8d6e600c895a88183fbbdc55a95f1dd0278bd878c9d1c0"
+    },
+    {
+      "path": "media/EP03_poster.png",
+      "bytes": 160064,
+      "sha256": "26b97958b03c6714add46a4a432ee688050a8143d228c1967c8d8bad572fdd74"
+    },
+    {
+      "path": "media/EP04.mp4",
+      "bytes": 13635831,
+      "sha256": "89318e2e952eae0d6201e6939e3e49e057b334f7e6cc1e2b7a3f7535ac0230c3"
+    },
+    {
+      "path": "media/EP04.srt",
+      "bytes": 6207,
+      "sha256": "3f88959ca07f2a2e44ebadc23c7250862c815624e0abfa78c04aa8a385304542"
+    },
+    {
+      "path": "media/EP04.vtt",
+      "bytes": 6029,
+      "sha256": "a66a1e8cf8fc9d9ed4e70a2f5cad1287e1461cf24651a68708049860f64c5fcc"
+    },
+    {
+      "path": "media/EP04_poster.png",
+      "bytes": 166559,
+      "sha256": "32a9fe93f599bb852f1422c19ac6059a5361a0c71439ac70ee92e55371ec91fc"
+    },
+    {
+      "path": "media/EP05.mp4",
+      "bytes": 12513672,
+      "sha256": "b2f83dac710dcfad73eb4041c3113897b24e04b00d75b1709277b9074d80df4f"
+    },
+    {
+      "path": "media/EP05.srt",
+      "bytes": 5711,
+      "sha256": "d53e0640603a3dc973f5fb92182d73f31e2f9b5b8c6b1b00e10cc394d9cace45"
+    },
+    {
+      "path": "media/EP05.vtt",
+      "bytes": 5551,
+      "sha256": "dbe2759d43b44eae8477a5fd8ea390d13b9e8d082110c34473de7ab7cc9fc756"
+    },
+    {
+      "path": "media/EP05_poster.png",
+      "bytes": 165811,
+      "sha256": "8f278398e572e5dd09ade15568cc78f179ae99c04643e43b2a4016d13072dccf"
+    },
+    {
+      "path": "media/EP06.mp4",
+      "bytes": 10400191,
+      "sha256": "8d8826ec23b06cc1edeb77bd21822fabea4d9dddb504568cb24e0b359071626f"
+    },
+    {
+      "path": "media/EP06.srt",
+      "bytes": 4582,
+      "sha256": "40371fb0588e6d6112014ed73c511048203a7e48cb1518601c93e6fe8713d7c0"
+    },
+    {
+      "path": "media/EP06.vtt",
+      "bytes": 4458,
+      "sha256": "f08c6f31ab0521f02cf79dc08a9ead7fe15f5b5d40dcd3dbbc490df90583d4ea"
+    },
+    {
+      "path": "media/EP06_poster.png",
+      "bytes": 169650,
+      "sha256": "1f043810eed53aa0c9794b537345fc8682a76290b4c563e8642c60f1248f7fa8"
+    },
+    {
+      "path": "media/EP07.mp4",
+      "bytes": 11436761,
+      "sha256": "fba1e6375d78360ded623d36ded469390e2e0d3aeb0bd0b6cb06398f972f9c92"
+    },
+    {
+      "path": "media/EP07.srt",
+      "bytes": 5095,
+      "sha256": "7d3ccd27ef65327aed828441b92b113aad3003f8eec89f355293dbda37627f8f"
+    },
+    {
+      "path": "media/EP07.vtt",
+      "bytes": 4950,
+      "sha256": "aebd7aca8cbe40166253ad2b5a8d5b5935701cca4fe01e88857afe5adf052ad0"
+    },
+    {
+      "path": "media/EP07_poster.png",
+      "bytes": 170012,
+      "sha256": "af1685520aac7477119d6f6d4f8c22e19aeccf447bbd56d79408d9bc3ae79a79"
+    },
+    {
+      "path": "media/EP08.mp4",
+      "bytes": 11109925,
+      "sha256": "f7d1cc944402df7530f0ff2ef01c73b46a019522ba7f5e480ec23c6d12fdcb30"
+    },
+    {
+      "path": "media/EP08.srt",
+      "bytes": 5011,
+      "sha256": "1094ccbe4297df310dc8fa1ed87979a65787dfa0ab58e8a1eddb5925cf15bb9f"
+    },
+    {
+      "path": "media/EP08.vtt",
+      "bytes": 4878,
+      "sha256": "9afe9c925d138eef8d85239876c0e4b076a9f9655745164ea217672b01bc4e8c"
+    },
+    {
+      "path": "media/EP08_poster.png",
+      "bytes": 172822,
+      "sha256": "19963792da7a6013c9a5bf963c090654bfdc7cd8ccd5faca2e71585447727b37"
+    },
+    {
+      "path": "media/EP09.mp4",
+      "bytes": 10239554,
+      "sha256": "56f7122d7a8d40e5f9f5d6ae60cb38fae516665ad9e6d0c332f168090e490564"
+    },
+    {
+      "path": "media/EP09.srt",
+      "bytes": 5072,
+      "sha256": "9d9484ce58fbe668dd69e64a6339c11cbf109b15d3e1c594d494676eff259e15"
+    },
+    {
+      "path": "media/EP09.vtt",
+      "bytes": 4933,
+      "sha256": "030a15353e61ec6b7422e493ad49e671f224563a1ca797f8d3333d916384cbf9"
+    },
+    {
+      "path": "media/EP09_poster.png",
+      "bytes": 169646,
+      "sha256": "33114cf404fdebb3c6d88cf9dd2c6e0f714b243ee0d88e8ee7ed25e6f0c91acd"
+    },
+    {
+      "path": "media/EP10.mp4",
+      "bytes": 9969750,
+      "sha256": "0833d3a356bec79a679f4893a0e63c813c7076a98f6afe0490958bb357092e48"
+    },
+    {
+      "path": "media/EP10.srt",
+      "bytes": 4807,
+      "sha256": "e7f581f8b6125227fe8abacb4024723119549154357bde4d77b6944371228e49"
+    },
+    {
+      "path": "media/EP10.vtt",
+      "bytes": 4674,
+      "sha256": "a4b5a6ca0921dd6e6e0fa94f5d7cefd31af7485d2a9814c1bd709cc3c3ad13c6"
+    },
+    {
+      "path": "media/EP10_poster.png",
+      "bytes": 166531,
+      "sha256": "c263c80eda6b65bcd080df0d7b25df9c831a421e29ed8dabaaaf10e73acbacae"
+    },
+    {
+      "path": "pdfs/EP01_cheatsheet.pdf",
+      "bytes": 145328,
+      "sha256": "72c7ee341e0d2e1e1b1c4115ef8d8cf6048d568500c1f39eb193180e474b2022"
+    },
+    {
+      "path": "pdfs/EP02_cheatsheet.pdf",
+      "bytes": 146984,
+      "sha256": "9369e6b3cacf844fad5dbc7863a9c1ab71c7b3b0f8fba725c50c4a654efa9e10"
+    },
+    {
+      "path": "pdfs/EP03_cheatsheet.pdf",
+      "bytes": 146039,
+      "sha256": "6267fa80c6597b82a077983206f520f36fbdb29ec230a0a49fe198da633d8e14"
+    },
+    {
+      "path": "pdfs/EP04_cheatsheet.pdf",
+      "bytes": 149532,
+      "sha256": "ec1ae3170ef3feb1e3ee2221dd1e9b1be89738dee60ba560ed9678310d84834e"
+    },
+    {
+      "path": "pdfs/EP05_cheatsheet.pdf",
+      "bytes": 145381,
+      "sha256": "c6298ae28c608e84d5a9320b6af46ea2cb40fdcb6562fb6ea056481f5a530876"
+    },
+    {
+      "path": "pdfs/EP06_cheatsheet.pdf",
+      "bytes": 153127,
+      "sha256": "9361a448324fd6ee1b1d5fb254ed1b58fda852af54142498dfccca313f87280d"
+    },
+    {
+      "path": "pdfs/EP07_cheatsheet.pdf",
+      "bytes": 148606,
+      "sha256": "46bd69d97f4a07750cbad74fe636406a5df35286b9cce0bd1e1ed6e9792352de"
+    },
+    {
+      "path": "pdfs/EP08_cheatsheet.pdf",
+      "bytes": 147134,
+      "sha256": "b8883dec3142eca581fa4332011cfe466973cd8e51dc3d2e87d4fddc25a09eb6"
+    },
+    {
+      "path": "pdfs/EP09_cheatsheet.pdf",
+      "bytes": 150300,
+      "sha256": "e2758ef08531fd697817f42d3075be9c3aefb82fcecf1c955c9bd909c28810fc"
+    },
+    {
+      "path": "pdfs/EP10_cheatsheet.pdf",
+      "bytes": 147768,
+      "sha256": "c7c2bc785923ee9402243207fbe2bfb2ad11c68fac66a09eb6dac416aa8feb18"
+    },
+    {
+      "path": "QA_REPORT.md",
+      "bytes": 3584,
+      "sha256": "8dd0d6ad4140412823763e36f44eed39965520167c3e54da65c7b5039bacaf2a"
+    }
+  ]
+}

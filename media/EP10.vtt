@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00:01.400 --> 00:00:05.765
+Alex: Welcome to Episode Ten, our finale: practical network troubleshooting and
+
+00:00:05.785 --> 00:00:10.151
+production resilience. Great engineers don't guess randomly — they follow
+
+00:00:10.171 --> 00:00:12.734
+the protocol stack inward from the symptom.
+
+00:00:12.954 --> 00:00:17.109
+Maya: Match the tool to the symptom: name resolution error? Start with dig.
+
+00:00:17.129 --> 00:00:20.982
+Reachability or latency spike? Run ping and traceroute. Port not
+
+00:00:21.002 --> 00:00:25.218
+answering? Run ss -tulnp on the server to verify the listening socket.
+
+00:00:25.438 --> 00:00:30.532
+Alex: Certificate warning? Run openssl s_client with servername. Slow API? Run
+
+00:00:30.552 --> 00:00:35.291
+curl with write-out timing variables to split DNS, TCP connect, TLS
+
+00:00:35.311 --> 00:00:38.701
+handshake, and time-to-first-byte in one second.
+
+00:00:38.921 --> 00:00:43.453
+Maya: And when everything still looks mysterious, run tcpdump to capture a raw
+
+00:00:43.473 --> 00:00:48.131
+pcap and open it in Wireshark. Packets never lie — you will see every RST,
+
+00:00:48.151 --> 00:00:51.418
+retransmission, and TLS alert straight off the wire.
+
+00:00:51.858 --> 00:00:57.079
+Alex: Trace this animated diagnostic spiral: observe when the symptom began,
+
+00:00:57.099 --> 00:01:02.544
+step through DNS, L3 reachability, L4 sockets, TLS, and HTTP, then change
+
+00:01:02.564 --> 00:01:05.164
+one variable at a time and re-test.
+
+00:01:05.384 --> 00:01:09.976
+Maya: Read two classic signals accurately: Connection Refused means TCP Reset —
+
+00:01:09.996 --> 00:01:14.461
+the host is up, the port is closed. A timeout means silent drop. And in
+
+00:01:14.481 --> 00:01:19.136
+traceroute, packet loss at just one middle hop while the destination shows
+
+00:01:19.156 --> 00:01:22.674
+zero percent loss is simply harmless ICMP rate limiting!
+
+00:01:22.894 --> 00:01:26.991
+Alex: Now look at the resilience state machine on the right. Real networks
+
+00:01:27.011 --> 00:01:31.109
+always drop packets and stall, so resilient services enforce connect
+
+00:01:31.129 --> 00:01:33.955
+timeouts, read timeouts, and overall deadlines.
+
+00:01:34.175 --> 00:01:38.174
+Maya: When retries are safe — or guarded by an idempotency key — use capped
+
+00:01:38.194 --> 00:01:42.368
+exponential backoff with random jitter inside a shared retry budget, and
+
+00:01:42.388 --> 00:01:46.678
+wrap unhealthy dependencies in a Circuit Breaker that flips Closed to Open
+
+00:01:46.698 --> 00:01:47.436
+to Half-Open.
+
+00:01:47.876 --> 00:01:53.239
+Alex: Look at this real curl write-out breakdown: DNS 4 milliseconds, TCP
+
+00:01:53.259 --> 00:01:59.104
+connect 15 milliseconds, TLS 32 milliseconds, and Time-To-First-Byte 2.45
+
+00:01:59.124 --> 00:01:59.747
+seconds.
+
+00:01:59.967 --> 00:02:04.642
+Maya: In literally one command, you just proved the entire network path took 51
+
+00:02:04.662 --> 00:02:08.823
+milliseconds and the remaining 2.4 seconds sat inside the backend
+
+00:02:08.843 --> 00:02:10.367
+application or database.
+
+00:02:10.587 --> 00:02:14.998
+Alex: And look at the retry formula: capped exponential backoff multiplied by
+
+00:02:15.018 --> 00:02:19.179
+random jitter. Without jitter, ten thousand failed clients retry in
+
+00:02:19.199 --> 00:02:23.734
+lockstep waves, creating a thundering herd that re-crashes the recovering
+
+00:02:23.754 --> 00:02:24.233
+service.
+
+00:02:24.453 --> 00:02:28.540
+Maya: Add a shared retry budget — capping retries at say 10 percent of total
+
+00:02:28.560 --> 00:02:32.295
+traffic — so a brownout never amplifies into a full retry storm.
+
+00:02:32.735 --> 00:02:37.324
+Alex: Pro tip: alias that curl timing one-liner in your shell today. It ends 'is
+
+00:02:37.344 --> 00:02:41.373
+it the network or the backend?' arguments in one second with hard
+
+00:02:41.393 --> 00:02:42.681
+millisecond evidence.
+
+00:02:42.901 --> 00:02:47.192
+Maya: And audit every HTTP client in your codebase for missing timeouts and
+
+00:02:47.212 --> 00:02:51.690
+unjittered retries — retry storms cause more self-inflicted outages than
+
+00:02:51.710 --> 00:02:52.815
+hardware failures.
+
+00:02:53.255 --> 00:02:59.238
+Alex: Congratulations — you just completed all ten episodes of Master Computer
+
+00:02:59.258 --> 00:03:05.241
+Networks 2027, from Ethernet frames and CIDR math to BGP, TLS 1.3, QUIC,
+
+00:03:05.261 --> 00:03:07.242
+Zero Trust, and tcpdump.
+
+00:03:07.462 --> 00:03:11.985
+Maya: Download all ten one-page PDF cheat sheets, explore the interactive visual
+
+00:03:12.005 --> 00:03:16.529
+flows gallery, and test yourself with all sixty quiz questions in the hub.
+
+00:03:16.549 --> 00:03:17.450
+Happy building!

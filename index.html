@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F766E'/><circle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='2.5'/></svg>">
+<title>Master Computer Networks 2027 · Self-Paced Studio Series</title>
+<style>
+:root {
+  --paper: #FCF9F4;
+  --card: rgba(255, 254, 251, 0.94);
+  --ink: #182130;
+  --muted: #526071;
+  --border: #E5DFD3;
+  --teal: #0F766E;
+  --teal-bg: #D9F7EE;
+  --coral: #C84638;
+  --coral-bg: #FEEAE5;
+  --indigo: #4338CA;
+  --indigo-bg: #E8EBFE;
+  --amber: #B45309;
+  --amber-bg: #FEF3C7;
+  --shadow: 0 10px 28px rgba(30, 41, 59, 0.08), 0 2px 6px rgba(30, 41, 59, 0.05);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 8% 8%, rgba(186, 244, 226, 0.65), transparent 36%),
+    radial-gradient(circle at 92% 10%, rgba(254, 218, 232, 0.60), transparent 38%),
+    radial-gradient(circle at 48% 95%, rgba(214, 224, 254, 0.58), transparent 44%),
+    radial-gradient(circle at 88% 78%, rgba(254, 240, 198, 0.52), transparent 36%),
+    var(--paper);
+}
+.wrap { max-width: 1380px; margin: 0 auto; padding: 20px 18px 60px; }
+header.hero {
+  background: var(--card); border: 1.5px solid var(--border); border-radius: 26px;
+  padding: 22px 26px; box-shadow: var(--shadow); margin-bottom: 18px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+}
+.hero-left { display: flex; align-items: center; gap: 16px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; letter-spacing: 0.03em; }
+.pill-teal { background: var(--teal-bg); color: var(--teal); }
+.pill-amber { background: var(--amber-bg); color: var(--amber); }
+.pill-indigo { background: var(--indigo-bg); color: var(--indigo); }
+.pill-coral { background: var(--coral-bg); color: var(--coral); }
+h1 { font-size: clamp(22px, 3vw, 32px); font-weight: 800; letter-spacing: -0.02em; }
+.sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; }
+.stat { background: #FFFDF9; border: 1.5px solid var(--border); border-radius: 16px; padding: 10px 16px; text-align: center; min-width: 96px; }
+.stat strong { display: block; font-size: 18px; color: var(--indigo); }
+.stat span { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+
+nav.tabs {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;
+}
+.tab-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px;
+  border-radius: 16px; border: 1.5px solid var(--border); background: var(--card);
+  color: var(--ink); font-weight: 700; font-size: 14px; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(30,41,59,0.05); transition: transform .15s, border-color .15s, background .15s;
+}
+.tab-btn:hover { transform: translateY(-1px); border-color: var(--teal); }
+.tab-btn.active { background: linear-gradient(135deg, #D9F7EE, #E8EBFE); border-color: var(--teal); color: var(--teal); }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.studio-grid { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: start; }
+@media (max-width: 980px) { .studio-grid { grid-template-columns: 1fr; } }
+
+.nav-card, .player-card, .info-card {
+  background: var(--card); border: 1.5px solid var(--border); border-radius: 22px;
+  padding: 16px; box-shadow: var(--shadow);
+}
+.nav-card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--teal); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.ep-list { display: flex; flex-direction: column; gap: 8px; max-height: 760px; overflow-y: auto; padding-right: 4px; }
+.ep-item {
+  width: 100%; text-align: left; background: #FFFDF9; border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 10px 12px; cursor: pointer; transition: all .15s;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.ep-item:hover { border-color: var(--teal); background: #F5FBF9; }
+.ep-item.active { border-color: var(--teal); background: linear-gradient(135deg, #E3F9F2, #EEF1FE); box-shadow: 0 4px 12px rgba(15,118,110,0.12); }
+.ep-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: var(--indigo); }
+.ep-title { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.ep-mod { font-size: 11px; color: var(--muted); }
+
+.video-shell { position: relative; border-radius: 18px; overflow: hidden; border: 1.5px solid var(--border); background: #F6F2E9; }
+video { width: 100%; display: block; aspect-ratio: 16/9; background: #F6F2E9; }
+.caption-bar {
+  min-height: 50px; padding: 10px 14px; margin-top: 10px; border-radius: 14px;
+  background: #FFFBF2; border: 1.5px solid #F1DFB6; font-size: 15px; font-weight: 600;
+  color: var(--ink); display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.controls {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px;
+}
+.ctrl-btn {
+  padding: 8px 13px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: #FFFDF9; color: var(--ink); font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.ctrl-btn:hover { border-color: var(--teal); background: #EDFBF6; }
+.ctrl-btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.ctrl-btn.on { background: var(--indigo-bg); color: var(--indigo); border-color: var(--indigo); }
+.seek-wrap { width: 100%; display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
+input[type=range] { flex: 1; accent-color: var(--teal); height: 6px; cursor: pointer; }
+
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+@media (max-width: 720px) { .detail-grid { grid-template-columns: 1fr; } }
+.box-tip { background: #E6FAF3; border: 1.5px solid #5EEAD4; border-radius: 16px; padding: 14px; }
+.box-trap { background: #FEECE6; border: 1.5px solid #FDA4AF; border-radius: 16px; padding: 14px; }
+.box-method { background: #EEF1FE; border: 1.5px solid #A5B4FC; border-radius: 16px; padding: 14px; margin-top: 14px; }
+.box-tip h3 { color: var(--teal); font-size: 13px; text-transform: uppercase; margin-bottom: 5px; }
+.box-trap h3 { color: var(--coral); font-size: 13px; text-transform: uppercase; margin-bottom: 5px; }
+.box-method h3 { color: var(--indigo); font-size: 13px; text-transform: uppercase; margin-bottom: 5px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: #F1F5F9; padding: 9px 12px; border-radius: 10px; border: 1px solid #CBD5E1; margin-top: 8px; overflow-x: auto; }
+
+.flows-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
+.flow-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); }
+.flow-card h3 { font-size: 16px; margin-bottom: 6px; color: var(--ink); }
+.flow-card p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.flow-svg { width: 100%; height: auto; border-radius: 14px; background: #FFFDF9; border: 1px solid var(--border); }
+
+.quiz-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(30,41,59,0.05); }
+.quiz-q { font-weight: 800; font-size: 15px; margin-bottom: 10px; }
+.quiz-opts { display: grid; gap: 8px; }
+.q-opt { text-align: left; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--border); background: #FFFDF9; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.q-opt:hover { border-color: var(--indigo); }
+.q-opt.correct { background: #DCFCE7; border-color: #16A34A; color: #14532D; }
+.q-opt.wrong { background: #FEE2E2; border-color: #DC2626; color: #7F1D1D; }
+.q-exp { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #F8FAFC; border-left: 4px solid var(--teal); font-size: 13px; display: none; }
+.q-exp.show { display: block; }
+
+.pdf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.pdf-tile { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 14px; box-shadow: 0 4px 12px rgba(30,41,59,0.05); display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+.pdf-link { display: inline-block; text-decoration: none; text-align: center; padding: 8px 12px; border-radius: 10px; background: var(--teal); color: #fff; font-weight: 700; font-size: 13px; }
+
+footer {
+  margin-top: 28px; padding: 18px 22px; background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 20px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+}
+
+@keyframes pulseDot { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+.anim-pulse { animation: pulseDot 1.6s infinite; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-left">
+      <!-- Inline 3D Sunlit SVG Icon (Zero CDNs) -->
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="g3d" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#5EEAD4"/>
+            <stop offset="50%" stop-color="#818CF8"/>
+            <stop offset="100%" stop-color="#FB7185"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="8" width="52" height="52" rx="16" fill="#CBD5E1" opacity="0.5"/>
+        <rect x="3" y="4" width="52" height="52" rx="16" fill="url(#g3d)"/>
+        <circle cx="29" cy="30" r="14" fill="none" stroke="#fff" stroke-width="3"/>
+        <ellipse cx="29" cy="30" rx="6" ry="14" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <line x1="15" y1="30" x2="43" y2="30" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="41" cy="18" r="4" fill="#FEF08A"/>
+      </svg>
+      <div>
+        <div class="badges">
+          <span class="pill pill-amber">LAB · FREE SELF-STUDY</span>
+          <span class="pill pill-teal">SYNTHETIC KOKORO VO</span>
+          <span class="pill pill-indigo">RFC-VERIFIED · 2027 EDITION</span>
+        </div>
+        <h1>Master Computer Networks 2027</h1>
+        <p class="sub">Self-paced video tutorials, animated protocol flows, 1-page PDF cheat sheets &amp; 60 interactive quiz questions — From URL to Fiber.</p>
+      </div>
+    </div>
+    <div class="stats" id="heroStats"></div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="watch" role="tab">
+      <svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4" fill="#99F6E4" stroke="#0F766E" stroke-width="2"/><polygon points="10,8 16,12 10,16" fill="#0F766E"/></svg>
+      Watch &amp; Learn
+    </button>
+    <button class="tab-btn" data-tab="flows" role="tab">
+      <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3" fill="#C7D2FE" stroke="#4338CA" stroke-width="2"/><circle cx="19" cy="6" r="3" fill="#FECDD3" stroke="#C84638" stroke-width="2"/><circle cx="19" cy="18" r="3" fill="#99F6E4" stroke="#0F766E" stroke-width="2"/><line x1="8" y1="11" x2="16" y2="7" stroke="#4338CA" stroke-width="2"/><line x1="8" y1="13" x2="16" y2="17" stroke="#0F766E" stroke-width="2"/></svg>
+      Visual Flows Gallery
+    </button>
+    <button class="tab-btn" data-tab="methods" role="tab">
+      <svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><line x1="8" y1="9" x2="16" y2="9" stroke="#B45309" stroke-width="2"/><line x1="8" y1="14" x2="14" y2="14" stroke="#B45309" stroke-width="2"/></svg>
+      Methods, Tips &amp; Mistakes
+    </button>
+    <button class="tab-btn" data-tab="quizzes" role="tab">
+      <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#E8EBFE" stroke="#4338CA" stroke-width="2"/><path d="M9 12l2 2 4-4" fill="none" stroke="#4338CA" stroke-width="2.5" stroke-linecap="round"/></svg>
+      Quizzes &amp; PDF Cheat Sheets
+    </button>
+  </nav>
+
+  <!-- TAB 1: WATCH & LEARN -->
+  <section class="panel active" id="tab-watch">
+    <div class="studio-grid">
+      <aside class="nav-card">
+        <h2><span>Sorted Curriculum</span><span id="navCount">10 Episodes</span></h2>
+        <div class="ep-list" id="epNav"></div>
+      </aside>
+
+      <main class="player-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <span class="pill pill-indigo" id="curMod">Module</span>
+            <h2 id="curTitle" style="font-size:21px;margin-top:6px;">Loading...</h2>
+            <p id="curSub" class="sub"></p>
+          </div>
+          <a id="curPdfBtn" class="pdf-link" href="#" target="_blank" rel="noopener">Open 1-Page PDF Cheat Sheet</a>
+        </div>
+
+        <div class="video-shell">
+          <video id="vid" playsinline preload="metadata"></video>
+        </div>
+
+        <div class="caption-bar" id="capBar">Captions ready — press Play to start.</div>
+
+        <div class="seek-wrap">
+          <span id="tCur">0:00</span>
+          <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" aria-label="Seek timeline">
+          <span id="tDur">0:00</span>
+        </div>
+
+        <div class="controls">
+          <button class="ctrl-btn primary" id="btnPlay">Play</button>
+          <button class="ctrl-btn" id="btnBack">-10s</button>
+          <button class="ctrl-btn" id="btnFwd">+10s</button>
+          <button class="ctrl-btn" id="btnPrev">Prev Ep</button>
+          <button class="ctrl-btn" id="btnNext">Next Ep</button>
+          <button class="ctrl-btn on" id="btnAuto">Autoplay Next: ON</button>
+          <button class="ctrl-btn on" id="btnCap">Captions: ON</button>
+          <button class="ctrl-btn" id="btnSpeed">Speed: 1x</button>
+        </div>
+
+        <div class="box-method">
+          <h3>Field Method &amp; CLI Commands</h3>
+          <p id="curMethod" style="font-size:14px;"></p>
+          <div class="mono" id="curCmds"></div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="box-tip">
+            <h3>Pro Tip</h3>
+            <p id="curTip" style="font-size:13.5px;"></p>
+          </div>
+          <div class="box-trap">
+            <h3>Common Mistake</h3>
+            <p id="curTrap" style="font-size:13.5px;"></p>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;">
+          <h3 style="font-size:16px;margin-bottom:10px;color:var(--indigo);">Quick Check Quiz (Current Episode)</h3>
+          <div id="epQuizInline"></div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- TAB 2: VISUAL FLOWS GALLERY -->
+  <section class="panel" id="tab-flows">
+    <div class="flows-grid">
+      <div class="flow-card">
+        <h3>1. Packet Encapsulation (L7 &rarr; L2)</h3>
+        <p>MTU 1500B &minus; 20B IPv4 &minus; 20B TCP = 1460B MSS. Routers replace L2 every hop.</p>
+        <svg class="flow-svg" viewBox="0 0 360 180">
+          <rect x="12" y="14" width="336" height="152" rx="16" fill="#E8EBFE" stroke="#4338CA" stroke-width="2"/>
+          <text x="24" y="34" font-size="12" font-weight="800" fill="#4338CA">L2 Ethernet Frame (+14B Hdr + 4B FCS)</text>
+          <rect x="30" y="44" width="300" height="110" rx="14" fill="#D9F7EE" stroke="#0F766E" stroke-width="2"/>
+          <text x="42" y="64" font-size="12" font-weight="800" fill="#0F766E">L3 IPv4 Packet (+20B · TTL decremented)</text>
+          <rect x="48" y="74" width="264" height="68" rx="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+          <text x="60" y="94" font-size="12" font-weight="800" fill="#B45309">L4 TCP Segment (+20B · Ports)</text>
+          <rect x="66" y="102" width="228" height="30" rx="8" fill="#FEEAE5" stroke="#C84638" stroke-width="2"/>
+          <text x="108" y="122" font-size="12" font-weight="800" fill="#C84638">L7 HTTP (1460B MSS)</text>
+        </svg>
+      </div>
+
+      <div class="flow-card">
+        <h3>2. DNS Recursive &rarr; Iterative Chain</h3>
+        <p>Browser sends 1 recursive query; resolver walks Root &rarr; TLD &rarr; Authoritative.</p>
+        <svg class="flow-svg" viewBox="0 0 360 180">
+          <rect x="12" y="66" width="66" height="46" rx="10" fill="#D9F7EE" stroke="#0F766E" stroke-width="2"/>
+          <text x="20" y="93" font-size="11" font-weight="800" fill="#0F766E">Browser</text>
+          <rect x="106" y="66" width="84" height="46" rx="10" fill="#FEEAE5" stroke="#C84638" stroke-width="2"/>
+          <text x="116" y="93" font-size="11" font-weight="800" fill="#C84638">Recursive</text>
+          <rect x="228" y="16" width="118" height="36" rx="10" fill="#E8EBFE" stroke="#4338CA" stroke-width="2"/>
+          <text x="242" y="38" font-size="11" font-weight="800" fill="#4338CA">1. Root (.)</text>
+          <rect x="228" y="70" width="118" height="36" rx="10" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+          <text x="242" y="92" font-size="11" font-weight="800" fill="#B45309">2. .com TLD</text>
+          <rect x="228" y="124" width="118" height="36" rx="10" fill="#D9F7EE" stroke="#0F766E" stroke-width="2"/>
+          <text x="242" y="146" font-size="11" font-weight="800" fill="#0F766E">3. Auth NS (A)</text>
+          <line x1="78" y1="89" x2="106" y2="89" stroke="#0F766E" stroke-width="2.5"/>
+          <line x1="190" y1="78" x2="228" y2="34" stroke="#4338CA" stroke-width="2"/>
+          <line x1="190" y1="89" x2="228" y2="89" stroke="#B45309" stroke-width="2"/>
+          <line x1="190" y1="100" x2="228" y2="142" stroke="#0F766E" stroke-width="2"/>
+          <circle cx="190" cy="89" r="5" fill="#C84638" class="anim-pulse"/>
+        </svg>
+      </div>
+
+      <div class="flow-card">
+        <h3>3. TCP 3-Way Handshake &amp; 2&times;MSL</h3>
+        <p>1 RTT open, byte-numbered cumulative ACKs, graceful FIN half-close.</p>
+        <svg class="flow-svg" viewBox="0 0 360 180">
+          <line x1="60" y1="24" x2="60" y2="164" stroke="#0F766E" stroke-width="3"/>
+          <line x1="300" y1="24" x2="300" y2="164" stroke="#4338CA" stroke-width="3"/>
+          <text x="36" y="18" font-size="12" font-weight="800" fill="#0F766E">CLIENT</text>
+          <text x="274" y="18" font-size="12" font-weight="800" fill="#4338CA">SERVER</text>
+          <line x1="64" y1="46" x2="296" y2="62" stroke="#0F766E" stroke-width="2.5"/>
+          <text x="128" y="46" font-size="11" font-weight="800" fill="#0F766E">SYN (seq=100)</text>
+          <line x1="296" y1="86" x2="64" y2="102" stroke="#4338CA" stroke-width="2.5"/>
+          <text x="108" y="86" font-size="11" font-weight="800" fill="#4338CA">SYN-ACK (ack=101)</text>
+          <line x1="64" y1="126" x2="296" y2="142" stroke="#C84638" stroke-width="2.5"/>
+          <text x="112" y="126" font-size="11" font-weight="800" fill="#C84638">ACK &rarr; ESTABLISHED</text>
+        </svg>
+      </div>
+
+      <div class="flow-card">
+        <h3>4. HTTP/2 (TCP HoL) vs HTTP/3 (QUIC)</h3>
+        <p>1 lost packet freezes all 3 HTTP/2 streams; QUIC isolates loss to Stream B.</p>
+        <svg class="flow-svg" viewBox="0 0 360 180">
+          <rect x="10" y="10" width="164" height="160" rx="12" fill="#FEEAE5"/>
+          <text x="24" y="30" font-size="11.5" font-weight="800" fill="#C84638">HTTP/2 · All 3 Stall</text>
+          <line x1="42" y1="42" x2="42" y2="152" stroke="#64748B" stroke-width="6"/>
+          <line x1="92" y1="42" x2="92" y2="152" stroke="#4338CA" stroke-width="6"/>
+          <line x1="142" y1="42" x2="142" y2="152" stroke="#0F766E" stroke-width="6"/>
+          <line x1="24" y1="98" x2="160" y2="98" stroke="#DC2626" stroke-width="5"/>
+          <rect x="186" y="10" width="164" height="160" rx="12" fill="#D9F7EE"/>
+          <text x="198" y="30" font-size="11.5" font-weight="800" fill="#0F766E">HTTP/3 · Only B Pauses</text>
+          <line x1="218" y1="42" x2="218" y2="152" stroke="#0F766E" stroke-width="6"/>
+          <line x1="268" y1="42" x2="268" y2="152" stroke="#4338CA" stroke-width="6"/>
+          <line x1="318" y1="42" x2="318" y2="152" stroke="#0F766E" stroke-width="6"/>
+          <line x1="254" y1="98" x2="282" y2="98" stroke="#DC2626" stroke-width="5"/>
+        </svg>
+      </div>
+
+      <div class="flow-card">
+        <h3>5. TLS 1.3 ECDHE Shared Secret</h3>
+        <p>Ephemeral private keys never cross the wire &rarr; Forward Secrecy in 1 RTT.</p>
+        <svg class="flow-svg" viewBox="0 0 360 180">
+          <circle cx="132" cy="94" r="62" fill="#99F6E4" fill-opacity="0.65" stroke="#0F766E" stroke-width="2.5"/>
+          <circle cx="228" cy="94" r="62" fill="#C7D2FE" fill-opacity="0.65" stroke="#4338CA" stroke-width="2.5"/>
+          <text x="86" y="98" font-size="12" font-weight="800" fill="#0F766E">Client</text>
+          <text x="234" y="98" font-size="12" font-weight="800" fill="#4338CA">Server</text>
+          <rect x="140" y="76" width="80" height="36" rx="10" fill="#FEEAE5" stroke="#C84638" stroke-width="2"/>
+          <text x="148" y="98" font-size="11" font-weight="800" fill="#C84638">Shared Key</text>
+          <text x="92" y="22" font-size="11" font-weight="700" fill="#182130">ClientHello + Key Share &harr; ServerHello</text>
+        </svg>
+      </div>
+
+      <div class="flow-card">
+        <h3>6. Interactive CIDR Subnet Helper</h3>
+        <p>Pick a prefix to see exact block size and usable LAN hosts (RFC 3021 for /31).</p>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+          <label for="cidrSel" style="font-size:13px;font-weight:800;">Prefix:</label>
+          <select id="cidrSel" style="padding:6px 10px;border-radius:10px;border:1.5px solid var(--border);font-weight:700;">
+            <option value="24">/24</option><option value="25">/25</option><option value="26">/26</option>
+            <option value="27" selected>/27</option><option value="28">/28</option><option value="29">/29</option>
+            <option value="30">/30</option><option value="31">/31 (RFC 3021)</option><option value="32">/32 (Host)</option>
+          </select>
+        </div>
+        <div id="cidrOut" class="mono" style="font-size:13px;line-height:1.5;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: METHODS, TIPS & MISTAKES -->
+  <section class="panel" id="tab-methods">
+    <div id="methodsList" class="flows-grid"></div>
+  </section>
+
+  <!-- TAB 4: QUIZZES & PDF CHEAT SHEETS -->
+  <section class="panel" id="tab-quizzes">
+    <h2 style="font-size:19px;margin-bottom:12px;color:var(--teal);">1-Page Printable PDF Cheat Sheets (All 10 Episodes)</h2>
+    <div class="pdf-grid" id="pdfGrid"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0 12px;">
+      <h2 style="font-size:19px;color:var(--indigo);">Interactive Quiz Bank (60 RFC-Backed Questions)</h2>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <select id="quizFilter" style="padding:8px 12px;border-radius:12px;border:1.5px solid var(--border);font-weight:700;"></select>
+        <span class="pill pill-teal" id="quizScore">Score: 0 / 0</span>
+      </div>
+    </div>
+    <div id="quizBank"></div>
+  </section>
+
+  <footer>
+    <div><strong>Master Computer Networks 2027</strong> &middot; LAB / Free Self-Study &middot; Built Dec 30, 2026 (America/Phoenix) &middot; Synthetic Kokoro VO disclosed.</div>
+    <div id="creditLine">Topic outline inspired by @Avishekk_ (X, Dec 30, 2026) &middot; Original explanations &amp; flows.</div>
+  </footer>
+</div>
+
+<script src="hub-data.js"></script>
+<script>
+(function(){
+  const D = window.HUB_DATA || { episodes: [] };
+  const eps = D.episodes || [];
+  let curIdx = 0;
+  let autoplayNext = true;
+  let captionsOn = true;
+  const speeds = [1, 1.25, 1.5, 0.85];
+  let spIdx = 0;
+  let quizCorrect = 0, quizAnswered = 0;
+
+  const $ = id => document.getElementById(id);
+  const vid = $("vid");
+
+  // Hero stats
+  const totalQs = eps.reduce((a, e) => a + (e.quiz ? e.quiz.length : 0), 0);
+  $("heroStats").innerHTML = [
+    [eps.length, "Episodes"],
+    [D.totalLabel || "0m", "Runtime"],
+    [eps.length, "1-Page PDFs"],
+    [totalQs, "Quiz Qs"]
+  ].map(([v, l]) => '<div class="stat"><strong>'+v+'</strong><span>'+l+'</span></div>').join("");
+  $("navCount").textContent = eps.length + " Episodes";
+  if (D.credit) $("creditLine").textContent = D.credit;
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      $("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    return Math.floor(s/60) + ":" + String(s%60).padStart(2, "0");
+  }
+
+  function renderQuizItems(container, epCode, questions) {
+    container.innerHTML = "";
+    questions.forEach((q, qi) => {
+      const card = document.createElement("div");
+      card.className = "quiz-card";
+      const optsHtml = q.opts.map((o, oi) =>
+        '<button class="q-opt" data-oi="'+oi+'">'+String.fromCharCode(65+oi)+'. '+o+'</button>'
+      ).join("");
+      card.innerHTML =
+        '<div class="quiz-q"><span class="pill pill-indigo" style="margin-right:8px;">'+epCode+' Q'+(qi+1)+'</span>'+q.q+'</div>' +
+        '<div class="quiz-opts">'+optsHtml+'</div>' +
+        '<div class="q-exp"><strong>Explanation:</strong> '+q.exp+'</div>';
+      let done = false;
+      card.querySelectorAll(".q-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (done) return;
+          done = true;
+          const pick = Number(btn.dataset.oi);
+          quizAnswered++;
+          if (pick === q.ans) { btn.classList.add("correct"); quizCorrect++; }
+          else {
+            btn.classList.add("wrong");
+            card.querySelectorAll(".q-opt")[q.ans].classList.add("correct");
+          }
+          card.querySelector(".q-exp").classList.add("show");
+          $("quizScore").textContent = "Score: " + quizCorrect + " / " + quizAnswered;
+        });
+      });
+      container.appendChild(card);
+    });
+  }
+
+  function loadEpisode(idx, shouldPlay) {
+    if (!eps.length) return;
+    curIdx = (idx + eps.length) % eps.length;
+    const ep = eps[curIdx];
+    $("curMod").textContent = ep.code + " · " + ep.module;
+    $("curTitle").textContent = ep.title;
+    $("curSub").textContent = ep.subtitle;
+    $("curPdfBtn").href = ep.pdf;
+    $("curMethod").textContent = ep.method;
+    $("curCmds").textContent = ep.cheatsheet.formulas_commands;
+    $("curTip").textContent = ep.tip;
+    $("curTrap").textContent = ep.trap;
+    $("tDur").textContent = ep.durationLabel;
+    $("capBar").textContent = captionsOn ? "Ready: " + ep.code + " — " + ep.title : "Captions hidden";
+
+    vid.poster = ep.poster;
+    vid.src = ep.src;
+    vid.innerHTML = '<track kind="captions" srclang="en" label="English" src="'+ep.vtt+'" default>';
+    vid.playbackRate = speeds[spIdx];
+    vid.load();
+    if (shouldPlay) vid.play().catch(() => {});
+
+    document.querySelectorAll(".ep-item").forEach((el, i) => el.classList.toggle("active", i === curIdx));
+    renderQuizItems($("epQuizInline"), ep.code, ep.quiz || []);
+  }
+
+  // Build sorted nav
+  $("epNav").innerHTML = eps.map((ep, i) =>
+    '<button class="ep-item" data-i="'+i+'">' +
+      '<div class="ep-top"><span>'+ep.code+'</span><span>'+ep.durationLabel+'</span></div>' +
+      '<div class="ep-title">'+ep.title+'</div>' +
+      '<div class="ep-mod">'+ep.module+'</div>' +
+    '</button>'
+  ).join("");
+  document.querySelectorAll(".ep-item").forEach(el => {
+    el.addEventListener("click", () => loadEpisode(Number(el.dataset.i), true));
+  });
+
+  // Player controls
+  $("btnPlay").onclick = () => vid.paused ? vid.play().catch(()=>{}) : vid.pause();
+  $("btnBack").onclick = () => { vid.currentTime = Math.max(0, vid.currentTime - 10); };
+  $("btnFwd").onclick = () => { vid.currentTime = Math.min(vid.duration || 0, vid.currentTime + 10); };
+  $("btnPrev").onclick = () => loadEpisode(curIdx - 1, true);
+  $("btnNext").onclick = () => loadEpisode(curIdx + 1, true);
+  $("btnAuto").onclick = () => {
+    autoplayNext = !autoplayNext;
+    $("btnAuto").textContent = "Autoplay Next: " + (autoplayNext ? "ON" : "OFF");
+    $("btnAuto").classList.toggle("on", autoplayNext);
+  };
+  $("btnCap").onclick = () => {
+    captionsOn = !captionsOn;
+    $("btnCap").textContent = "Captions: " + (captionsOn ? "ON" : "OFF");
+    $("btnCap").classList.toggle("on", captionsOn);
+    $("capBar").style.display = captionsOn ? "flex" : "none";
+    if (vid.textTracks && vid.textTracks[0]) vid.textTracks[0].mode = captionsOn ? "showing" : "hidden";
+  };
+  $("btnSpeed").onclick = () => {
+    spIdx = (spIdx + 1) % speeds.length;
+    vid.playbackRate = speeds[spIdx];
+    $("btnSpeed").textContent = "Speed: " + speeds[spIdx] + "x";
+  };
+
+  vid.addEventListener("play", () => { $("btnPlay").textContent = "Pause"; });
+  vid.addEventListener("pause", () => { $("btnPlay").textContent = "Play"; });
+  vid.addEventListener("timeupdate", () => {
+    const t = vid.currentTime || 0;
+    const d = vid.duration || (eps[curIdx] ? eps[curIdx].duration : 1);
+    $("tCur").textContent = fmt(t);
+    $("seekBar").value = (t / Math.max(1, d)) * 100;
+    if (captionsOn && eps[curIdx]) {
+      const cue = (eps[curIdx].cues || []).find(c => t >= c.start && t <= c.end);
+      if (cue) $("capBar").textContent = cue.text;
+    }
+  });
+  $("seekBar").addEventListener("input", () => {
+    const d = vid.duration || (eps[curIdx] ? eps[curIdx].duration : 1);
+    vid.currentTime = (Number($("seekBar").value) / 100) * d;
+  });
+  vid.addEventListener("ended", () => {
+    if (autoplayNext && curIdx < eps.length - 1) loadEpisode(curIdx + 1, true);
+  });
+
+  // Interactive CIDR calculator
+  function updateCidr() {
+    const p = Number($("cidrSel").value);
+    const total = Math.pow(2, 32 - p);
+    const hosts = p === 31 ? "2 (RFC 3021 P2P, no broadcast)" : (p === 32 ? "1 (Single host/loopback)" : (total - 2) + " usable LAN hosts");
+    $("cidrOut").textContent = "Prefix /" + p + " | Total IPs: " + total + " | Usable: " + hosts;
+  }
+  $("cidrSel").addEventListener("change", updateCidr);
+  updateCidr();
+
+  // Tab 3: Methods, Tips & Mistakes
+  $("methodsList").innerHTML = eps.map(ep =>
+    '<div class="flow-card">' +
+      '<span class="pill pill-indigo" style="margin-bottom:8px;">'+ep.code+' · '+ep.module+'</span>' +
+      '<h3>'+ep.title+'</h3>' +
+      '<p><strong>Method:</strong> '+ep.method+'</p>' +
+      '<div class="box-tip" style="margin-bottom:8px;"><h3>Pro Tip</h3><p style="font-size:13px;margin:0;">'+ep.tip+'</p></div>' +
+      '<div class="box-trap"><h3>Common Mistake</h3><p style="font-size:13px;margin:0;">'+ep.trap+'</p></div>' +
+    '</div>'
+  ).join("");
+
+  // Tab 4: PDFs & Full Quiz Bank
+  $("pdfGrid").innerHTML = eps.map(ep =>
+    '<div class="pdf-tile">' +
+      '<div><span class="pill pill-teal">'+ep.code+' · 1-Page PDF</span>' +
+      '<h3 style="font-size:14.5px;margin-top:8px;">'+ep.title+'</h3></div>' +
+      '<a class="pdf-link" href="'+ep.pdf+'" target="_blank" rel="noopener">Open / Download PDF</a>' +
+    '</div>'
+  ).join("");
+
+  const qf = $("quizFilter");
+  qf.innerHTML = '<option value="ALL">All 10 Episodes ('+totalQs+' Qs)</option>' +
+    eps.map(ep => '<option value="'+ep.code+'">'+ep.code+' — '+ep.title+'</option>').join("");
+  function renderBank() {
+    const val = qf.value;
+    const bank = $("quizBank");
+    bank.innerHTML = "";
+    eps.filter(e => val === "ALL" || e.code === val).forEach(ep => {
+      const sec = document.createElement("div");
+      renderQuizItems(sec, ep.code, ep.quiz || []);
+      bank.appendChild(sec);
+    });
+  }
+  qf.addEventListener("change", renderBank);
+  renderBank();
+
+  if (eps.length) loadEpisode(0, false);
+})();
+</script>
+</body>
+</html>

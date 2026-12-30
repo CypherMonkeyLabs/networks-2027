@@ -1,0 +1,235 @@
+1
+00:00:01,400 --> 00:00:06,429
+Alex: Episode Three demystifies the internet's phonebook: DNS. Every time you
+
+2
+00:00:06,449 --> 00:00:11,619
+type www.example.com, DNS reads that name right to left — starting at the
+
+3
+00:00:11,639 --> 00:00:14,322
+invisible trailing dot, the Root zone.
+
+4
+00:00:14,542 --> 00:00:19,792
+Maya: Below Root sit Top-Level Domains like dot com, dot org, and dot edu. Below
+
+5
+00:00:19,812 --> 00:00:24,920
+those sit authoritative name servers for example.com, which finally know
+
+6
+00:00:24,940 --> 00:00:26,273
+the record for www.
+
+7
+00:00:26,493 --> 00:00:31,632
+Alex: Master six core record types: A for IPv4, quad-A for IPv6, CNAME for
+
+8
+00:00:31,652 --> 00:00:37,094
+aliases — never at the zone apex because apex already holds SOA and NS —
+
+9
+00:00:37,114 --> 00:00:42,177
+MX for mail priority, NS for delegation, and TXT for SPF, DKIM, and
+
+10
+00:00:42,197 --> 00:00:43,163
+verification.
+
+11
+00:00:43,383 --> 00:00:48,872
+Maya: DNS runs over UDP port 53 for speed, and automatically falls back to TCP
+
+12
+00:00:48,892 --> 00:00:54,075
+port 53 when a response exceeds the UDP payload limit or during zone
+
+13
+00:00:54,095 --> 00:00:54,840
+transfers.
+
+14
+00:00:55,280 --> 00:01:01,160
+Alex: Follow the animated packet through the DNS chain. Your browser sends just
+
+15
+00:01:01,180 --> 00:01:07,060
+one recursive query to your recursive resolver — like Cloudflare 1.1.1.1,
+
+16
+00:01:07,080 --> 00:01:09,322
+Google 8.8.8.8, or your ISP.
+
+17
+00:01:09,542 --> 00:01:14,450
+Maya: If the answer isn't cached, the recursive resolver does the heavy lifting
+
+18
+00:01:14,470 --> 00:01:19,107
+iteratively. First it asks a Root server, which replies: I don't know
+
+19
+00:01:19,127 --> 00:01:22,347
+www.example.com, go ask the dot com TLD servers.
+
+20
+00:01:22,567 --> 00:01:27,351
+Alex: Next it asks the dot com TLD server, which refers it to example.com's
+
+21
+00:01:27,371 --> 00:01:32,433
+authoritative name servers. Finally, the authoritative server returns the
+
+22
+00:01:32,453 --> 00:01:36,053
+exact A record plus a Time To Live, say 300 seconds.
+
+23
+00:01:36,273 --> 00:01:40,580
+Maya: The recursive resolver caches that answer for 300 seconds and hands it
+
+24
+00:01:40,600 --> 00:01:44,722
+back to your browser. Every subsequent user on that resolver gets a
+
+25
+00:01:44,742 --> 00:01:48,432
+sub-millisecond cache hit until the TTL counts down to zero.
+
+26
+00:01:48,872 --> 00:01:54,156
+Alex: Caching lives at four layers: browser, operating system, local router, and
+
+27
+00:01:54,176 --> 00:01:59,031
+recursive resolver. All four obey TTL, which makes TTL math critical
+
+28
+00:01:59,051 --> 00:02:00,823
+during server migrations.
+
+29
+00:02:01,043 --> 00:02:05,013
+Maya: If your production A record has a 24-hour TTL and you lower it to 60
+
+30
+00:02:05,033 --> 00:02:09,120
+seconds ten minutes before cutover, resolvers that just refreshed will
+
+31
+00:02:09,140 --> 00:02:13,110
+keep sending traffic to the dead server for 23 hours and 50 minutes.
+
+32
+00:02:13,330 --> 00:02:18,813
+Alex: Lower the TTL at least one full old-TTL window ahead of time. And beware
+
+33
+00:02:18,833 --> 00:02:23,858
+RFC 2308 negative caching: if you test a brand-new hostname before
+
+34
+00:02:23,878 --> 00:02:27,833
+publishing its record, resolvers cache NXDOMAIN too!
+
+35
+00:02:28,053 --> 00:02:32,141
+Maya: That cached 'domain does not exist' response can linger for the SOA
+
+36
+00:02:32,161 --> 00:02:36,312
+minimum TTL, fooling engineers into thinking their new DNS record is
+
+37
+00:02:36,332 --> 00:02:39,378
+broken when it is actually just negatively cached.
+
+38
+00:02:39,818 --> 00:02:43,824
+Alex: Classic DNS travels in plaintext, creating two separate threats:
+
+39
+00:02:43,844 --> 00:02:48,480
+eavesdropping on which sites you visit, and cache poisoning that hands you
+
+40
+00:02:48,500 --> 00:02:49,235
+a forged IP.
+
+41
+00:02:49,455 --> 00:02:54,688
+Maya: DNS over HTTPS on port 443 and DNS over TLS on port 853 solve
+
+42
+00:02:54,708 --> 00:03:00,975
+eavesdropping by encrypting the hop between your device and the recursive
+
+43
+00:03:00,995 --> 00:03:01,750
+resolver.
+
+44
+00:03:01,970 --> 00:03:06,737
+Alex: DNSSEC solves forgery. Authoritative servers sign their records with RRSIG
+
+45
+00:03:06,757 --> 00:03:11,394
+signatures, chained all the way up through DS records to the Root zone's
+
+46
+00:03:11,414 --> 00:03:12,106
+public key.
+
+47
+00:03:12,326 --> 00:03:17,048
+Maya: Remember the rule: DoH and DoT give you privacy; DNSSEC gives you
+
+48
+00:03:17,068 --> 00:03:21,061
+authenticity. In 2027, production networks deploy both.
+
+49
+00:03:21,501 --> 00:03:26,378
+Alex: When DNS looks broken, never guess. Query the authoritative name server
+
+50
+00:03:26,398 --> 00:03:31,482
+directly with dig at-symbol auth-ns, then compare against 1.1.1.1. In five
+
+51
+00:03:31,502 --> 00:03:36,103
+seconds you know whether the bug is the zone file or a stale cache.
+
+52
+00:03:36,323 --> 00:03:40,854
+Maya: And never try to put a raw CNAME on your root domain apex. Use your DNS
+
+53
+00:03:40,874 --> 00:03:45,148
+provider's ALIAS or CNAME flattening so your MX and NS records keep
+
+54
+00:03:45,168 --> 00:03:45,661
+working.
+
+55
+00:03:46,101 --> 00:03:51,089
+Alex: That wraps Episode Three: right-to-left hierarchy, six core record types,
+
+56
+00:03:51,109 --> 00:03:55,205
+TTL migration math, negative caching, and DoH versus DNSSEC.
+
+57
+00:03:55,425 --> 00:04:00,047
+Maya: Grab the Episode Three cheat sheet and quiz in the hub. Next in Episode
+
+58
+00:04:00,067 --> 00:04:04,690
+Four, we open a TCP socket and trace every SYN, ACK, FIN, and TIME-WAIT
+
+59
+00:04:04,710 --> 00:04:05,082
+state.
