@@ -30,7 +30,7 @@
 
 - **1-Page PDF Cheat Sheets:** 10/10 verified `Pages: 1` via `pdfinfo` (`pdfs/EP01_cheatsheet.pdf` .. `pdfs/EP10_cheatsheet.pdf`)
 - **Interactive Quiz Bank:** 60 questions (6 per episode) with RFC-backed explanations embedded in `hub-data.js`
-- **MANIFEST.json:** 52 files published in this edition, hashed with SHA-256.
+- **MANIFEST.json:** 53 files published in this edition, hashed with SHA-256.
 
 ## Public edition
 
